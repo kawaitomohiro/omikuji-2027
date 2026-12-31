@@ -65,6 +65,17 @@ button:focus-visible,.line:focus-visible{outline:3px solid #ffd98a;outline-offse
 .gold .fc{background-color:#f7e3a6;background-blend-mode:multiply}.gold .wrap.flat{filter:drop-shadow(0 0 22px rgba(255,205,90,.75))}
 .wrap.flat{filter:drop-shadow(0 14px 18px rgba(10,5,0,.42))}.wrap:not(.flat) .fc{box-shadow:0 2px 14px rgba(10,5,0,.24)}
 #openbox{position:fixed;left:50%;bottom:0;width:var(--w);transform:translateX(-50%);z-index:4;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 20px calc(26px + env(safe-area-inset-bottom));color:#fbf3e2}
+/* くわしい運勢 */
+#yomi{position:relative;z-index:3;width:min(100% - 24px,480px);margin:26px auto 0;padding:34px 24px 30px;background:#f6eedb url(img/washi.jpg) 0 0/312px;color:var(--ink);box-shadow:0 14px 26px rgba(10,5,0,.35);font-size:18px;line-height:1.85;line-break:strict;text-align:justify}
+#yomi:before{content:"";position:absolute;inset:9px;border:1.5px solid var(--shu);pointer-events:none}
+#yomi p{text-shadow:none}#yomi .yt{font:400 34px/1.3 "Yuji Boku",serif;text-align:center}#yomi .yn{text-align:center;color:var(--shu);font-weight:700}
+.yb{margin-top:30px}.yb h3{font:400 24px/1.4 "Yuji Boku",serif;color:var(--shu);border-bottom:1.5px solid var(--shu);padding-bottom:4px;margin-bottom:12px}
+.yb p+p{margin-top:.8em}
+.ji{display:flex;gap:18px;align-items:flex-start}.ji b{flex:none;font:400 84px/1.1 "Yuji Boku","Shippori Mincho",serif}
+.yb dl>div{padding:11px 0;display:grid;grid-template-columns:3.4em 1fr;gap:0 10px}.yb dl>div+div{border-top:1px solid rgba(110,70,30,.28)}.yb dl>div:first-child{padding-top:0}
+.yb dt{color:var(--shu);font-weight:700}.yb dd{margin:0}.yb dd b,.lk{display:block;font-weight:700;font-size:20px;line-height:1.6}
+.yb .ki>div{grid-template-columns:1.6em 1fr}.yb .ki dt{font:400 25px/1.35 "Yuji Boku",serif}
+#yomi .en{margin-top:34px;padding-top:24px;border-top:1.5px solid var(--shu);font:400 23px/1.75 "Yuji Boku",serif;text-align:center;text-wrap:balance;word-break:auto-phrase}
 /* 紙のあと */
 #after{position:relative;z-index:3;width:min(100% - 32px,420px);margin:26px auto calc(30px + env(safe-area-inset-bottom));padding:24px 20px 22px;background:#f6eedb url(img/washi.jpg) 0 0/312px;color:var(--ink);text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 14px 26px rgba(10,5,0,.35)}
 #after p{text-shadow:none}#after .sub{text-shadow:none}
@@ -93,7 +104,8 @@ button:focus-visible,.line:focus-visible{outline:3px solid #ffd98a;outline-offse
 <section id="cabinet" class="low" hidden><p class="big" id="dmsg" aria-live="polite"></p><button class="main" id="dopen">引き出しをあける</button></section>
 <section id="paper" hidden><div class="wrap" id="wrap"></div></section>
 <div id="openbox" hidden><p class="big">心しずかに、お開きください。</p><button class="main" id="unfold">紙をひらく</button></div>
+<div id="yomi" hidden></div>
 <div id="after" hidden><button id="doll" aria-label="はりこのひつじ"><img src="img/hariko.webp" alt="坊主頭に眼鏡の、はりこのひつじ"></button><button class="env" id="env"><span>おまけの封筒</span></button><p id="gift" aria-live="polite" hidden></p><div id="flock"></div><p id="cnt"></p><a class="line" id="line" target="_blank" rel="noopener">結果をLINEで伝える</a><button class="sub" id="again">今日のお参りを、もう一度見る</button><p>つづきは、また明日。</p></div>
-<button id="more" hidden>下へ、つづきます<i></i></button><div id="say" aria-live="polite"></div>
-<script src="three-0.149.0.min.js"></script><script src="sound.js?v=3"></script><script src="world.js?v=3"></script><script src="app.js?v=3"></script>
+<button id="more" hidden>くわしい運勢を読む<i></i></button><div id="say" aria-live="polite"></div>
+<script src="three-0.149.0.min.js"></script><script src="sound.js?v=4"></script><script src="world.js?v=4"></script><script src="yomi.js?v=4"></script><script src="app.js?v=4"></script>
 </body></html>

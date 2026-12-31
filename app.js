@@ -24,7 +24,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))||mem}catch(e){r
 function save(o){mem=o;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function rest(s){return new Promise(function(ok){setTimeout(ok,s*1000)})}
-var SC=['top','gate','walk','counter','cabinet','paper','openbox','after'];
+var SC=['top','gate','walk','counter','cabinet','paper','openbox','yomi','after'];
 function show(){var a=[].slice.call(arguments);SC.forEach(function(x){var e=$(x),v=a.indexOf(x)<0;if(e.hidden&&!v){e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}e.hidden=v})}
 var st;function say(t){$('say').textContent=t;clearTimeout(st);st=setTimeout(function(){$('say').textContent=''},3000)}
 function drawn(){var s=load();return s.day===today()&&R[s.n]}
@@ -140,6 +140,19 @@ function dawn(){document.body.classList.remove('dim');document.body.classList.ad
  if(!calm)anim(2.2,function(k){$('flash').style.opacity=(k<.22?k/.22:1-(k-.22)/.78)*.9})}
 function haku(k){for(var i=0;i<k;i++){var p=document.createElement('i');p.className='haku';var q=stageEl.getBoundingClientRect();p.style.left=q.left+Math.random()*q.width*.96+'px';p.style.setProperty('--x',(Math.random()*120-60)+'px');p.style.setProperty('--r',Math.random());p.style.setProperty('--t',(4+Math.random()*3.5)+'s');p.style.animationDelay=Math.random()*1.4+'s';var z=5+Math.random()*7;p.style.width=z+'px';p.style.height=z*(.6+Math.random()*.6)+'px';document.body.appendChild(p);setTimeout(function(q){q.remove()},9500,p)}}
 
+/* くわしい運勢（文は yomi.js） */
+var IT=['願望','仕事','健康','待人','金運','学び','家庭','旅行','失せ物'];
+function yomi(n){var y=window.YOMI[n],lk=load().lk||0;function h(t,b,c){return'<div class="yb '+(c||'')+'"><h3>'+t+'</h3>'+b+'</div>'}
+ $('yomi').innerHTML='<p class="yt">くわしい運勢</p><p class="yn">第'+KAN[n]+'番　'+R[n][0]+'大吉</p>'
+ +h('総運',y.so.map(function(t){return'<p>'+t+'</p>'}).join(''))
+ +h('今年のあなたの一文字','<div class="ji"><b>'+y.ji[0]+'</b><p>'+y.ji[1]+'</p></div>')
+ +h('それぞれの運','<dl>'+IT.map(function(t,i){var v=y.it[i],s=i<4?[R[n][3][i],v]:v;return'<div><dt>'+t+'</dt><dd><b>'+s[0]+'</b>'+s[1]+'</dd></div>'}).join('')+'</dl>')
+ +h('一年の流れ','<dl class="ki">'+['春','夏','秋','冬'].map(function(t,i){return'<div><dt>'+t+'</dt><dd>'+y.ki[i]+'</dd></div>'}).join('')+'</dl>')
+ +h('くもりの日には','<p>'+y.ku+'</p>')
+ +h('運がひらく、ひと手間','<p>'+y.te+'</p>')
+ +h('幸を呼ぶ物','<p><b class="lk">'+LK[lk]+'</b>'+window.YOMI_LK[lk]+'</p>')
+ +'<p class="en">'+y.en+'</p>'}
+
 /* 結果 */
 function hiki(n){var k=n%10;return n+(k===3?'びき':(k===1||k===6||k===8||k===0)?'ぴき':'ひき')}
 function hop(e){e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop')}
@@ -147,14 +160,14 @@ function flock(s){var h='',n=Math.min(s.days||1,12);for(var i=0;i<n;i++)h+='<but
  [].forEach.call($('flock').children,function(b,i){b.onclick=function(){hop(b);say(['めぇ。','めぇぇ。','もう1ぴき、明日来ます。'][i%3]);S.play('tap')}});
  var g=(s.got||[]).length;$('cnt').innerHTML='ひつじ '+hiki(s.days||1)+'　集めた大吉 '+g+'／12<br>'+(g>=12?'ぜんぶ集まりました。あなたは大吉の達人です。':'毎日1ぴきずつ、ふえていきます。')}
 function result(n,fresh){var s=load();cur=n;if(s.seen===0){s.seen=1;save(s)}paper(n,true);if(!fresh){document.body.classList.add('dawn');$('paper').style.paddingTop='84px';if(three){W.sun=.7;W.to('dawn',.6)}else bg('hatsuhi')}
- $('env').hidden=false;$('gift').hidden=true;flock(s);$('line').href='https://line.me/R/share?text='+encodeURIComponent('今日の運勢は「'+$('rt').textContent+'」でした。\n'+URL0);show('paper','after')}
+ $('env').hidden=false;$('gift').hidden=true;flock(s);yomi(n);$('line').href='https://line.me/R/share?text='+encodeURIComponent('今日の運勢は「'+$('rt').textContent+'」でした。\n'+URL0);show('paper','yomi','after')}
 $('env').onclick=function(){var s=load();$('gift').textContent=GIFT[((s.days||1)-1)%GIFT.length];$('gift').hidden=false;$('env').hidden=true;S.play('paper');haku(16)};
-$('more').onclick=function(){this.hidden=true;scrollTo({top:innerHeight*.7,behavior:calm?'auto':'smooth'})};
+$('more').onclick=function(){this.hidden=true;scrollTo({top:$('yomi').getBoundingClientRect().top+scrollY-20,behavior:calm?'auto':'smooth'})};
 $('again').onclick=function(){scrollTo(0,0);walk()};
 var fc=0;
 function touchDoll(u,v){var z={heart:[.818,.694,.08,.06],bell:[.506,.634,.1,.08],horn:[.105,.272,.12,.1],horn2:[.9,.272,.12,.1],face:[.506,.29,.33,.3]},hit=null;for(var k in z){var q=z[k];if(Math.hypot((u-q[0])/q[2],(v-q[1])/q[3])<1){hit=k;break}}
  if(hit==='heart'){say('ハートを見つけましたね。今年、いいことに気づく人です。');S.play('suzu');haku(12)}else if(hit==='bell'){say('ちりん。いい音がしました。');S.play('bell')}else if(hit==='horn'||hit==='horn2'){say('角は、くるんと巻いています。');S.play('tap')}else if(hit==='face'){say(FACE[fc++%FACE.length]);S.play('tap')}else{say('もこ。');S.play('tap')}}
 $('doll').onclick=function(e){var r=this.getBoundingClientRect();this.classList.remove('rock');void this.offsetWidth;this.classList.add('rock');e.detail===0?touchDoll(.5,.3):touchDoll((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&!$('after').hidden&&!drawn())walk()});
-window.__app={paper:function(n){paper(n,true);$('paper').hidden=false}};
+window.__app={paper:function(n){paper(n,true);$('paper').hidden=false},yomi:function(n){yomi(n);$('yomi').hidden=false}};
 })();
