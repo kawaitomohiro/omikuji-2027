@@ -87,6 +87,9 @@ button:focus-visible,.line:focus-visible{outline:3px solid #ffd98a;outline-offse
 #flock{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}#flock button{border:0;background:none;padding:3px;min-width:50px;min-height:52px}#flock img{height:46px;display:block}
 .hop{animation:hop .5s}@keyframes hop{40%{transform:translateY(-20px)}}
 .line{display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border:2px solid var(--ink);border-radius:4px;text-decoration:none;font-size:20px;background:rgba(255,255,255,.5)}
+.line.x{background:#0f0f0f;border-color:#0f0f0f;color:#fff;min-height:62px;font-size:21px;font-weight:700}
+#xp{position:relative;z-index:2;width:min(92vw,420px);margin:22px auto 0}
+#nenga{position:fixed;inset:0;z-index:12;background:rgba(4,8,18,.8);display:flex;align-items:center;justify-content:center;padding:14px}.nc{background:#fbf5e8;color:#2a211c;border-radius:4px;padding:24px 16px 18px;width:min(100%,350px);display:flex;flex-direction:column;align-items:center;gap:18px}.nc p{writing-mode:vertical-rl;text-shadow:none;font-size:clamp(14px,min(4.6vw,calc(var(--sh)*.028)),18px);line-height:1.2}.nc p span:last-child{margin-left:0!important}.nc p span{display:block;white-space:nowrap;margin-left:.75em}.nc p span:first-child{font-size:1.15em;font-weight:700;margin-left:.6em}.nc b{color:#d5301d;font-size:1.45em}
 #say{pointer-events:none;position:fixed;left:50%;top:calc(72px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;background:rgba(20,13,9,.94);color:#fff;font-size:18px;line-height:1.55;padding:11px 20px;border-radius:4px;width:max-content;max-width:min(86vw,400px);text-align:center}#say:empty{display:none}
 .haku{position:fixed;z-index:4;top:-20px;width:9px;height:9px;background:linear-gradient(135deg,#fff3c0,#d79a1d 60%,#8f5c08);pointer-events:none;animation:fall var(--t) linear forwards}
 @keyframes fall{to{transform:translate(var(--x),108vh) rotate3d(1,var(--r),.4,1500deg)}}
@@ -98,14 +101,16 @@ button:focus-visible,.line:focus-visible{outline:3px solid #ffd98a;outline-offse
 <div id="stage"><canvas id="gl" aria-hidden="true"></canvas><div id="shade"></div><div id="flash"></div></div>
 <button id="snd" aria-pressed="false">音を出す</button>
 <section id="top"><h1>羊毛みくじ</h1><p id="hello"></p></section>
-<section id="gate" class="low" hidden><p>合言葉を、どうぞ。</p><div class="slots" id="slots" aria-live="polite"></div><p id="msg" aria-live="polite">年賀状の中に、かくれています。</p><div class="keys" id="keys"></div><div class="row"><button class="sub" id="del">1つ消す</button><button class="sub" id="hint">ヒント</button></div></section>
+<section id="gate" class="low" hidden><p>合言葉を、どうぞ。</p><div class="slots" id="slots" aria-live="polite"></div><p id="msg" aria-live="polite">年賀状の中に、かくれています。</p><div class="keys" id="keys"></div><div class="row"><button class="sub" id="del">1つ消す</button><button class="sub" id="hint">ヒント</button><button class="sub" id="card" hidden>年賀状を見る</button></div></section>
 <section id="walk" class="low" hidden><p class="big" id="wmsg" aria-live="polite">参道を、お進みください。</p><div class="bar"><i id="bar"></i></div><button class="main" id="go">おして歩く</button><button class="sub" id="skip">授与所へ急ぐ</button></section>
 <section id="counter" class="low" hidden><p class="big" id="cmsg" aria-live="polite">筒を指で持って、振ってください。</p><button class="main" id="shk">筒を振る</button><button class="sub" id="tilt" hidden>スマホを振って引く</button></section>
 <section id="cabinet" class="low" hidden><p class="big" id="dmsg" aria-live="polite"></p><button class="main" id="dopen">引き出しをあける</button></section>
 <section id="paper" hidden><div class="wrap" id="wrap"></div></section>
 <div id="openbox" hidden><p class="big">心しずかに、お開きください。</p><button class="main" id="unfold">紙をひらく</button></div>
+<div id="xp" hidden><a class="line x" id="xgo" target="_blank" rel="noopener">この結果を、Xでポストする</a></div>
 <div id="yomi" hidden></div>
 <div id="after" hidden><button id="doll" aria-label="はりこのひつじ"><img src="img/hariko.webp" alt="坊主頭に眼鏡の、はりこのひつじ"></button><button class="env" id="env"><span>おまけの封筒</span></button><p id="gift" aria-live="polite" hidden></p><div id="flock"></div><p id="cnt"></p><a class="line" id="line" target="_blank" rel="noopener">結果をLINEで伝える</a><button class="sub" id="again">今日のお参りを、もう一度見る</button><p>つづきは、また明日。</p></div>
+<div id="nenga" role="dialog" aria-modal="true" aria-label="年賀状のことば" hidden><div class="nc"><p class="v"><span>新春のお慶びを申し上げます</span><span><b>ひ</b>とかたならぬご厚情を旧年中に賜り</span><span><b>つ</b>つしんで御礼申し上げます</span><span><b>じ</b>んわりと心あたたまる</span><span><b>ど</b>んな日も笑顔あふれる</span><span><b>し</b>あわせな一年となりますようお祈り申し上げます</span></p><button class="main" id="nclose">合言葉を入れる</button></div></div>
 <button id="more" hidden>くわしい運勢を読む<i></i></button><div id="say" aria-live="polite"></div>
-<script src="three-0.149.0.min.js"></script><script src="sound.js?v=4"></script><script src="world.js?v=4"></script><script src="yomi.js?v=4"></script><script src="app.js?v=4"></script>
+<script src="three-0.149.0.min.js"></script><script src="sound.js?v=5"></script><script src="world.js?v=5"></script><script src="yomi.js?v=5"></script><script src="app.js?v=5"></script>
 </body></html>

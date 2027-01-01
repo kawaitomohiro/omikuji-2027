@@ -24,7 +24,8 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY))||mem}catch(e){r
 function save(o){mem=o;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function today(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function rest(s){return new Promise(function(ok){setTimeout(ok,s*1000)})}
-var SC=['top','gate','walk','counter','cabinet','paper','openbox','yomi','after'];
+var XM=/[?&]x\b/.test(location.search);
+var SC=['top','gate','walk','counter','cabinet','paper','openbox','xp','yomi','after'];
 function show(){var a=[].slice.call(arguments);SC.forEach(function(x){var e=$(x),v=a.indexOf(x)<0;if(e.hidden&&!v){e.classList.remove('in');void e.offsetWidth;e.classList.add('in')}e.hidden=v})}
 var st;function say(t){$('say').textContent=t;clearTimeout(st);st=setTimeout(function(){$('say').textContent=''},3000)}
 function drawn(){var s=load();return s.day===today()&&R[s.n]}
@@ -160,7 +161,12 @@ function flock(s){var h='',n=Math.min(s.days||1,12);for(var i=0;i<n;i++)h+='<but
  [].forEach.call($('flock').children,function(b,i){b.onclick=function(){hop(b);say(['めぇ。','めぇぇ。','もう1ぴき、明日来ます。'][i%3]);S.play('tap')}});
  var g=(s.got||[]).length;$('cnt').innerHTML='ひつじ '+hiki(s.days||1)+'　集めた大吉 '+g+'／12<br>'+(g>=12?'ぜんぶ集まりました。あなたは大吉の達人です。':'毎日1ぴきずつ、ふえていきます。')}
 function result(n,fresh){var s=load();cur=n;if(s.seen===0){s.seen=1;save(s)}paper(n,true);if(!fresh){document.body.classList.add('dawn');$('paper').style.paddingTop='84px';if(three){W.sun=.7;W.to('dawn',.6)}else bg('hatsuhi')}
- $('env').hidden=false;$('gift').hidden=true;flock(s);yomi(n);$('line').href='https://line.me/R/share?text='+encodeURIComponent('今日の運勢は「'+$('rt').textContent+'」でした。\n'+URL0);show('paper','yomi','after')}
+ $('env').hidden=false;$('gift').hidden=true;flock(s);yomi(n);share(n);XM?show('paper','xp','yomi','after'):show('paper','yomi','after')}
+/* 結果を伝える。Xから来た人（?x）はX、年賀状から来た人はLINE */
+function share(n){var t=$('rt').textContent,a=$('line');if(!XM){a.href='https://line.me/R/share?text='+encodeURIComponent('今日の運勢は「'+t+'」でした。\n'+URL0);return}
+ var u='https://x.com/intent/post?text='+encodeURIComponent('今年の運勢は「'+t+'」でした。\n'+GOOD[n]+'\n\n今年の一文字は「'+window.YOMI[n].ji[0]+'」。\n\n#羊毛みくじ\n')+'&url='+encodeURIComponent(URL0+'x/'+(n+1)+'/');
+ a.textContent='結果をXでポストする';a.className='line x';a.href=$('xgo').href=u}
+if(XM){$('card').hidden=false;$('card').onclick=function(){$('say').textContent='';$('nenga').hidden=false;$('nclose').focus()};$('nclose').onclick=function(){$('nenga').hidden=true;$('card').focus()};$('nenga').onclick=function(e){if(e.target===this)$('nclose').click()};addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('nenga').hidden)$('nclose').click()})}
 $('env').onclick=function(){var s=load();$('gift').textContent=GIFT[((s.days||1)-1)%GIFT.length];$('gift').hidden=false;$('env').hidden=true;S.play('paper');haku(16)};
 $('more').onclick=function(){this.hidden=true;scrollTo({top:$('yomi').getBoundingClientRect().top+scrollY-20,behavior:calm?'auto':'smooth'})};
 $('again').onclick=function(){scrollTo(0,0);walk()};
@@ -169,5 +175,5 @@ function touchDoll(u,v){var z={heart:[.818,.694,.08,.06],bell:[.506,.634,.1,.08]
  if(hit==='heart'){say('ハートを見つけましたね。今年、いいことに気づく人です。');S.play('suzu');haku(12)}else if(hit==='bell'){say('ちりん。いい音がしました。');S.play('bell')}else if(hit==='horn'||hit==='horn2'){say('角は、くるんと巻いています。');S.play('tap')}else if(hit==='face'){say(FACE[fc++%FACE.length]);S.play('tap')}else{say('もこ。');S.play('tap')}}
 $('doll').onclick=function(e){var r=this.getBoundingClientRect();this.classList.remove('rock');void this.offsetWidth;this.classList.add('rock');e.detail===0?touchDoll(.5,.3):touchDoll((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&!$('after').hidden&&!drawn())walk()});
-window.__app={paper:function(n){paper(n,true);$('paper').hidden=false},yomi:function(n){yomi(n);$('yomi').hidden=false}};
+window.__app={R:R,GOOD:GOOD,paper:function(n){paper(n,true);$('paper').hidden=false},yomi:function(n){yomi(n);$('yomi').hidden=false}};
 })();
