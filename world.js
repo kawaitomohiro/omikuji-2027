@@ -16,14 +16,14 @@ W.init=function(canvas,st){cv=canvas;stage=st;if(!T)return false;
  cv.addEventListener('webglcontextlost',function(e){e.preventDefault();W.ok=false;fire('lost')});return true};
 function size(){var w=stage.clientWidth,h=stage.clientHeight;ren.setPixelRatio(Math.min(devicePixelRatio||1,2));ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(bg)fitBg()}
 
-W.load=function(prog){var names=['sando.jpg','keidai.jpg','torii.webp','toro.webp','juyosho.jpg','hatsuhi.jpg','hariko.webp','wood.jpg'],n=0,L=new T.TextureLoader();
+W.load=function(prog){var names=['sando.jpg','keidai.jpg','torii.webp','toro.webp','juyosho.jpg','hatsuhi.jpg','hariko.webp','wood.jpg','kohitsuji.webp','tsuru.webp'],n=0,L=new T.TextureLoader();
  return Promise.all(names.map(function(f){return new Promise(function(ok,ng){L.load('img/'+f,function(t){t.generateMipmaps=true;t.anisotropy=8;tex[f.split('.')[0]]=t;prog(++n/names.length);ok()},undefined,ng)})})).then(function(){return Promise.all([document.fonts.load('60px "Yuji Boku"','御神籤一二三四五六七八九十番'),document.fonts.load('700 40px "Shippori Mincho"','番')]).catch(function(){})}).then(function(){build();W.ok=true;last=performance.now();requestAnimationFrame(loop)})};
 
 /* ---- 写真の部屋 ---- */
 var rooms=[],roomCam,sprites=new T.Scene(),snow,lamps=[],torii,bg,bgCam,bgScene;
-function roomMat(t,vp,flip){return new T.ShaderMaterial({transparent:true,depthWrite:true,uniforms:{m:{value:t},vp:{value:vp},fl:{value:flip?-1:1},op:{value:1},warm:{value:0},mist:{value:0},zm:{value:1}},
+function roomMat(t,vp,flip){return new T.ShaderMaterial({transparent:true,depthWrite:true,uniforms:{m:{value:t},vp:{value:vp},fl:{value:flip?-1:1},op:{value:1},warm:{value:0},mist:{value:0},zm:{value:1},mc:{value:new T.Color(.30,.38,.54)}},
  vertexShader:'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
- fragmentShader:'uniform sampler2D m;uniform float vp,fl,op,warm,mist,zm;varying vec3 w;void main(){float d=max(.05,-w.z);vec2 u=vec2(.5+fl*w.x/d*.93/zm,vp+w.y/d*.62/zm);vec3 c=texture2D(m,clamp(u,.002,.998)).rgb;c=mix(c,c*vec3(1.12,1.02,.94)+vec3(.02,.01,.0),warm);c=mix(c,vec3(.30,.38,.54),mist*smoothstep(1.,16.,d));gl_FragColor=vec4(c,op);}'})}
+ fragmentShader:'uniform sampler2D m;uniform float vp,fl,op,warm,mist,zm;uniform vec3 mc;varying vec3 w;void main(){float d=max(.05,-w.z);vec2 u=vec2(.5+fl*w.x/d*.93/zm,vp+w.y/d*.62/zm);vec3 c=texture2D(m,clamp(u,.002,.998)).rgb;c=mix(c,c*vec3(1.12,1.02,.94)+vec3(.02,.01,.0),warm);c=mix(c,mc,mist*smoothstep(1.,16.,d));gl_FragColor=vec4(c,op);}'})}
 function room(t,o){var s=new T.Scene(),m=roomMat(t,o.vp,o.flip),X=o.w,D=o.d,g=function(w,h){return new T.PlaneGeometry(w,h,1,1)},a;m.side=T.DoubleSide;m.uniforms.zm.value=o.z||1;
  a=new T.Mesh(g(X*2,D),m);a.rotation.x=-Math.PI/2;a.position.set(0,-1.6,-D/2);s.add(a);
  [-1,1].forEach(function(k){a=new T.Mesh(g(D,60),m);a.rotation.y=Math.PI/2;a.position.set(k*X,28.4,-D/2);s.add(a)});
@@ -39,9 +39,9 @@ var fT={};function footTex(flat){if(fT[flat])return fT[flat];var c=document.crea
 function glowTex(){var c=document.createElement('canvas');c.width=c.height=128;var x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,190,105,.9)');g.addColorStop(.25,'rgba(255,150,60,.38)');g.addColorStop(1,'rgba(255,120,30,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c)}
 function dust(n,color,size,fall,add){var g=new T.BufferGeometry(),p=new Float32Array(n*3),r=new Float32Array(n);for(var i=0;i<n;i++){p[i*3]=Math.random()*10;p[i*3+1]=Math.random()*9;p[i*3+2]=Math.random()*16;r[i]=Math.random()}
  g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('r',new T.BufferAttribute(r,1));
- var m=new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:add?T.AdditiveBlending:T.NormalBlending,uniforms:{t:{value:0},cz:{value:0},c:{value:new T.Color(color)},s:{value:size},f:{value:fall},px:{value:1},op:{value:1}},
- vertexShader:'attribute float r;uniform float t,cz,s,f,px;varying float a;void main(){vec3 p=position;p.y=mod(p.y-t*f*(.5+r),9.)-3.5;p.x=mod(p.x+sin(t*.5+r*30.)*.35+t*.12,10.)-5.;p.z=-mod(p.z-cz,16.);vec4 v=vec4(p,1.);v.xyz=p;gl_Position=projectionMatrix*v;gl_PointSize=min(s*px*(.4+r)/max(.6,-p.z),26.*px);a=smoothstep(0.3,1.6,-p.z)*(1.-smoothstep(11.,16.,-p.z))*(.45+.55*sin(t*(1.+r*2.)+r*40.)*sin(t*(1.+r*2.)+r*40.));}',
- fragmentShader:'uniform vec3 c;uniform float op;varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(c,a*op*smoothstep(.5,.08,d));}'});
+ var m=new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:add?T.AdditiveBlending:T.NormalBlending,uniforms:{t:{value:0},cz:{value:0},c:{value:new T.Color(color)},s:{value:size},f:{value:fall},px:{value:1},op:{value:1},pe:{value:0},sw:{value:.35}},
+ vertexShader:'attribute float r;uniform float t,cz,s,f,px,sw,pe;varying float a,q;void main(){q=t*(1.+r*2.)+r*40.;vec3 p=position;p.y=mod(p.y-t*f*(.5+r),9.)-3.5;p.x=mod(p.x+sin(t*.5+r*30.)*sw+t*.12,10.)-5.;p.z=-mod(p.z-cz,16.);vec4 v=vec4(p,1.);v.xyz=p;gl_Position=projectionMatrix*v;gl_PointSize=min(s*px*(.4+r)/max(.6,-p.z),26.*px);a=smoothstep(0.3,1.6,-p.z)*(1.-smoothstep(11.,16.,-p.z))*mix(.45+.55*sin(q)*sin(q),1.,pe);}',
+ fragmentShader:'uniform vec3 c;uniform float op,pe;varying float a,q;void main(){vec2 g=gl_PointCoord-.5;float d=length(g);float n=cos(q),m=sin(q);vec2 h=vec2(g.x*n-g.y*m,g.x*m+g.y*n);float e=length(h*vec2(1.,1.5+1.1*abs(sin(q*.7))));float k=mix(smoothstep(.5,.08,d),smoothstep(.47,.38,e),pe);gl_FragColor=vec4(c*mix(1.,.82+.3*h.x+.18,pe),a*op*k);}'});
  var q=new T.Points(g,m);q.frustumCulled=false;var s=new T.Scene();s.add(q);return{sc:s,m:m}}
 var gold;
 function build(){
@@ -53,7 +53,34 @@ function build(){
  bg=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShaderMaterial({depthTest:false,depthWrite:false,transparent:true,uniforms:{m:{value:null},sc:{value:new T.Vector2(1,1)},of:{value:new T.Vector2(0,0)},op:{value:1},br:{value:1},sun:{value:0}},
  vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'uniform sampler2D m;uniform vec2 sc,of;uniform float op,br,sun;varying vec2 u;void main(){vec2 q=(u-.5)*sc+.5+of;vec3 c=texture2D(m,clamp(q,0.,1.)).rgb*br;c+=vec3(1.,.78,.45)*sun*exp(-length((u-vec2(.5,.56))*vec2(1.,1.5))*3.2);gl_FragColor=vec4(c,op);}'}));
- bgScene.add(bg);buildCounter();buildCabinet();fitBg()}
+ bgScene.add(bg);W.hall=tex.keidai;W.dawnTex=tex.hatsuhi;buildCounter();buildCabinet();fitBg()}
+/* 参道の季節。絵はその時に読みこみ、前の季節は片づける */
+var TH={yoake:{mc:[.30,.38,.54],ti:[.62,.7,.92],c:0xdfe9ff,s:34,f:.55},sakura:{mc:[.60,.48,.60],ti:[.95,.84,.92],c:0xffc9da,s:74,f:.42,pe:1,sw:.9},hotaru:{mc:[.13,.21,.22],ti:[.5,.68,.66],c:0xd8ff6a,s:62,f:-.05,add:1,sw:1.1},momiji:{mc:[.58,.40,.27],ti:[1.05,.86,.66],c:0xe0441c,s:88,f:.5,pe:1,sw:1},yuki:{mc:[.72,.77,.86],ti:[.98,1.02,1.1],c:0xffffff,s:60,f:1.05,sw:.6},hoshi:{mc:[.19,.24,.42],ti:[.55,.64,.98],c:0xcfe0ff,s:18,f:.06}},cur='yoake',base={},loads={};
+function one(f){return loads[f]||(loads[f]=new Promise(function(ok,ng){new T.TextureLoader().load('img/'+f+'.jpg',function(t){t.anisotropy=8;ok(t)},undefined,ng)}).catch(function(e){delete loads[f];throw e}))}
+function limit(p,s){return Promise.race([p,new Promise(function(_,ng){setTimeout(ng,s*1000)})])}
+W.ready=function(k){return k==='yoake'?Promise.resolve():Promise.all([one('sando_'+k),one('keidai_'+k)])};
+W.theme=function(k){return limit(W.ready(k),9).then(function(a){set(k,a?a[0]:tex.sando,a?a[1]:tex.keidai)},function(){set('yoake',tex.sando,tex.keidai)}).then(function(){return cur})};
+function set(k,a,b){var old=cur,h=TH[k];cur=k;for(var i=0;i<4;i++)rooms[i].m.uniforms.m.value=a;rooms[4].m.uniforms.m.value=b;W.hall=b;rooms.forEach(function(r){r.m.uniforms.mc.value.setRGB(h.mc[0],h.mc[1],h.mc[2])});
+ sprites.children.forEach(function(m){if(m.material.uniforms&&m.material.uniforms.ti&&!m.userData.own)m.material.uniforms.ti.value.setRGB(h.ti[0],h.ti[1],h.ti[2])});
+ var u=snow.m.uniforms;u.c.value.set(h.c);u.s.value=h.s;u.f.value=h.f;u.pe.value=h.pe||0;u.sw.value=h.sw||.35;snow.m.blending=h.add?T.AdditiveBlending:T.NormalBlending;snow.m.needsUpdate=true;
+ if(old!==k&&old!=='yoake')['sando_','keidai_'].forEach(function(f){var q=loads[f+old];if(q&&W.keep!==f+old){delete loads[f+old];q.then(function(t){t.dispose()})}})}
+/* 結果の景色 */
+W.keep='';W.scene=function(f){W.keep=f;if(tex[f])return Promise.resolve(W.dawnTex=tex[f]);return limit(one(f),9).then(function(t){W.dawnTex=t},function(){W.dawnTex=tex.hatsuhi})};
+
+/* 参道のできごと */
+var ev=null,evS=[],evAt=0;
+W.event=function(k,at){ev=k;evAt=at;evS.forEach(function(o){sprites.remove(o.m);if(o.m.geometry&&o.m.type!=='Sprite')o.m.geometry.dispose();o.m.material.dispose()});evS=[];if(!k)return;
+ function sp(t,h,x,y,z){var i=t.image,m=sprite(t,h*i.width/i.height,h,x,y,z),c=TH[cur].ti;m.material.uniforms.ti.value.setRGB(c[0],c[1],c[2]);m.material.uniforms.br.value=1.22;m.material.uniforms.lit.value=.55;return m}
+ var i;if(k==='gyoretsu')for(i=0;i<8;i++)evS.push({i:i,m:sp(tex.kohitsuji,.74+.14*(i%3),9,-1.3,-(at+9.6+.5*(i%2)))});
+ if(k==='nozoki')evS.push({i:0,m:sp(tex.hariko,1.5,2.4,-.9,-14.25)}),evS[0].m.material.uniforms.lit.value=.62;
+ if(k==='tsuru')for(i=0;i<9;i++)evS.push({i:i,m:sp(tex.tsuru,.66+.14*(i%3),9,0,-(at+5))});
+ if(k==='hikari')for(i=0;i<16;i++){var g=new T.Sprite(new T.SpriteMaterial({map:lamps[0].g.material.map,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));g.scale.set(.7,.7,1);sprites.add(g);evS.push({i:i,m:g})}
+ evS.forEach(function(o){o.m.visible=false})};
+var evT=-1;function stepEvent(dt){if(!ev)return;if(evT<0){if(W.s<evAt)return;evT=0;fire('event',ev)}evT+=dt;var t=evT;
+ evS.forEach(function(o){var i=o.i,m=o.m,z;if(ev==='gyoretsu'){var x=3+i*.86-t*2;m.position.x=x;m.position.y=-1.6+m.geometry.parameters.height/2+Math.abs(Math.sin(t*8+i*1.7))*.16;m.rotation.z=Math.sin(t*8+i*1.7)*.05;m.visible=x>-4&&x<4&&-m.position.z-W.s>.4}
+  if(ev==='nozoki'){var k=ss(.2,1.2,t)*(1-ss(4.2,5,t));m.position.x=mix(2.3,1.28,k)+Math.sin(t*3)*.02;m.rotation.z=Math.sin(t*4.5)*.06*k+.1*k;m.visible=k>.01&&14.25-W.s>.5}
+  if(ev==='tsuru'){var q=t-i*.28;m.position.set(3-q*1.25,-.5+i%3*.5+q*.3+Math.sin(q*3+i)*.1,-(evAt+8.5+i%4*.9+q*.6));m.rotation.z=-.2+Math.sin(q*6+i)*.12;m.visible=q>0&&q<6&&-m.position.z-W.s>.5}
+  if(ev==='hikari'){z=evAt+3+i*.55;var p=ss(i*.12,i*.12+1,t)*(1-ss(7,9,t));m.position.set((i%2?1:-1)*(1.1+.5*Math.sin(i*2.1)),-1.1+((t*.28+i*.37)%2.6),-z);m.material.opacity=p*(.55+.3*Math.sin(t*4+i));m.visible=p>.01&&z-W.s>.4}})}
 var bgZoom=1.06;
 function fitBg(){if(!bg.material.uniforms.m.value)return;var i=bg.material.uniforms.m.value.image,a=cam.aspect,b=i.width/i.height,s=bg.material.uniforms.sc.value;if(a<b)s.set(a/b/bgZoom,1/bgZoom);else s.set(1/bgZoom,b/a/bgZoom)}
 function setBg(t){bg.material.uniforms.m.value=t;fitBg()}
@@ -96,7 +123,7 @@ function stepCounter(dt){if(!P.lock){var n=Math.max(1,Math.ceil(dt/.012)),h=dt/n
   var up=clamp((P.y-REST)/1.3,0,1);shadow.position.x=.12+P.x;shadow.material.opacity=1-up*.75;shadow.scale.set(1+up*.5,1+up*.4,1)}
  doll.userData.w*=Math.pow(.32,dt);doll.rotation.z=Math.sin(now*7)*doll.userData.w}
 W.nudge=function(a){if(doll)doll.userData.w=a||.22};
-W.hitDoll=function(x,y){if(mode!=='counter')return false;var r=new T.Raycaster();r.setFromCamera(new T.Vector2(x*2-1,1-y*2),ctCam);var h=r.intersectObject(doll);if(!h.length)return false;return{u:h[0].uv.x,v:h[0].uv.y}};
+W.bare=0;W.hitDoll=function(x,y){if(mode!=='counter'||W.bare===2)return false;var r=new T.Raycaster();r.setFromCamera(new T.Vector2(x*2-1,1-y*2),ctCam);var h=r.intersectObject(doll);if(!h.length)return false;return{u:h[0].uv.x,v:h[0].uv.y}};
 /* 筒を返して、棒が落ちてくる */
 W.stick=function(txt,g){P.lock=true;var m=stickTex(txt,g),f=function(o,b){o.map=m;o.needsUpdate=true};f(stick.material[4]);f(stick.material[5]);stick.material[4].metalness=0;stick.visible=true;
  var a={x:P.x,y:P.y,r:box.rotation.z,rx:box.rotation.x,ry:box.rotation.y},R=-Math.PI*.93,dx=doll.position.x,dz=doll.position.z;P.vx=P.vy=P.vr=0;
@@ -146,12 +173,12 @@ W.look=function(x,y){look.tx=clamp(x,-1,1);look.ty=clamp(y,-1,1)};
 
 /* ---- 歩く ---- */
 var goal=0,v=0,walking=false,foot=0;
-W.walk=function(on){walking=on};W.stepOnce=function(){goal=Math.min(W.END,Math.max(goal,W.s)+1.25)};W.resetWalk=function(){W.s=goal=v=foot=0;arrived=false};
+W.walk=function(on){walking=on};W.stepOnce=function(){goal=Math.min(W.END,Math.max(goal,W.s)+1.25)};W.resetWalk=function(){evT=-1;W.s=goal=v=foot=0;arrived=false};
 var arrived=false;
 function stepWalk(dt){if(mode!=='walk')return;if(walking)goal=Math.min(W.END,W.s+1.3);var want=W.s<goal-.02?Math.min(1.75,(goal-W.s)*3.2+.25):0;v+=(want-v)*Math.min(1,dt*4.5);W.s=Math.min(W.END,W.s+v*dt);
  var f=Math.floor(W.s/.72);if(f>foot){foot=f;fire('step',f)}
  lamps.forEach(function(l){var d=l.z-W.s;if(!l.go&&d<9.8&&W.s>6){l.go=true;fire('lamp')}if(l.go)l.on=Math.min(1,l.on+dt*1.6)});
- fire('progress',W.s/W.END);if(W.s>=W.END-.15&&!arrived){arrived=true;walking=false;fire('arrive')}}
+ stepEvent(dt);fire('progress',W.s/W.END);if(W.s>=W.END-.15&&!arrived){arrived=true;walking=false;fire('arrive')}}
 
 /* ---- 描く ---- */
 function drawWalk(op){var s=W.s,bob=reduced?0:Math.min(1,v/1.4),ph=s/.72*Math.PI,by=Math.abs(Math.sin(ph))*.05*bob-.02*bob,bx=Math.sin(ph)*.035*bob,br=Math.sin(ph)*.0045*bob,idle=reduced?0:Math.sin(now*.6)*.012;
@@ -165,9 +192,10 @@ function dustDraw(d,op,cz){d.m.uniforms.t.value=now;d.m.uniforms.cz.value=cz||0;
 function drawBg(t,op,br,sun){if(bg.material.uniforms.m.value!==t)setBg(t);var u=bg.material.uniforms;u.op.value=op;u.br.value=br;u.sun.value=sun;u.of.value.set(look.x*.012,-look.y*.008);ren.render(bgScene,bgCam)}
 var veil;
 function drawMode(m,op){if(m==='walk')drawWalk(op);
- else if(m==='counter'){bgZoom=1.05;drawBg(tex.juyosho,op,1,0);ctCam.aspect=cam.aspect;ctCam.fov=cam.aspect<.62?34:34;ctCam.updateProjectionMatrix();ren.clearDepth();box.visible=doll.visible=op>.5;ren.render(ct,ctCam)}
+ else if(m==='counter'){bgZoom=1.05;drawBg(tex.juyosho,op,1,0);ctCam.aspect=cam.aspect;ctCam.fov=cam.aspect<.62?34:34;ctCam.updateProjectionMatrix();ren.clearDepth();box.visible=shadow.visible=op>.5&&!W.bare;ct.children.forEach(function(c){if(c.isMesh&&c!==shadow)c.visible=op>.5&&W.bare!==2});ren.render(ct,ctCam)}
  else if(m==='cabinet'){cbCam.aspect=cam.aspect;cbCam.updateProjectionMatrix();ren.clearDepth();ren.render(cb3,cbCam);if(op<1){/* 暗がりから灯りが入る */}}
- else if(m==='dawn'){drawBg(tex.hatsuhi,op,1,W.sun*(.32+.05*Math.sin(now*.8)));cam.position.set(0,0,0);cam.rotation.set(0,0,0);dustDraw(gold,op*.9,0)}}
+ else if(m==='hall'){bgZoom=1.05;drawBg(W.hall,op,.9,0);cam.position.set(0,0,0);cam.rotation.set(0,0,0);dustDraw(snow,op,0)}
+ else if(m==='dawn'){bgZoom=1.05;drawBg(W.dawnTex,op,1,(W.dawnTex===tex.hatsuhi||W.keep==='unkai'?1:.12)*W.sun*(.32+.05*Math.sin(now*.8)));cam.position.set(0,0,0);cam.rotation.set(0,0,0);dustDraw(gold,op*.9,0)}}
 var acc=0,slow=0;
 function loop(t){requestAnimationFrame(loop);if(!W.ok||document.hidden){last=t;return}var dt=Math.min(.1,Math.max(0,(t-last)/1000));last=t;now+=dt;
  if(dt>.045)slow++;else slow=Math.max(0,slow-1);if(slow>50&&ren.getPixelRatio()>1){slow=-200;ren.setPixelRatio(1);ren.setSize(stage.clientWidth,stage.clientHeight,false)}

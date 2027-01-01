@@ -41,10 +41,10 @@ button:focus-visible,.line:focus-visible{outline:3px solid #ffd98a;outline-offse
 .keys button{min-height:54px;border:1px solid rgba(251,243,226,.4);border-radius:4px;background:rgba(8,13,26,.72);font-size:26px}.keys button:active{background:var(--shu)}
 #msg{min-height:32px}.shake{animation:sh .45s}@keyframes sh{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 .bar{width:min(290px,80%);height:3px;background:rgba(251,243,226,.28)}.bar i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:#ffca78}
-.big{font-size:23px;min-height:39px}
+.big{font-size:23px;min-height:39px;text-wrap:balance}
 /* おみくじの紙 */
 #paper{position:relative;left:auto;transform:none;width:100%;max-width:480px;margin:auto;padding:0 16px;display:block;color:var(--ink);z-index:3}
-#paper p,#paper h2{text-shadow:none}
+#paper p,#paper h2{text-shadow:none}#openbox .big{text-align:center}
 .wrap{--H:132px;position:relative;width:min(312px,100%);margin:0 auto;height:var(--H);perspective:1000px;perspective-origin:50% 200px}
 .pn{position:absolute;left:0;top:100%;width:100%;height:var(--H);transform-origin:50% 0;transform-style:preserve-3d}
 .pn.p0{top:0}
@@ -90,27 +90,47 @@ button:focus-visible,.line:focus-visible{outline:3px solid #ffd98a;outline-offse
 .line.x{background:#0f0f0f;border-color:#0f0f0f;color:#fff;min-height:62px;font-size:21px;font-weight:700}
 #xp{position:relative;z-index:2;width:min(92vw,420px);margin:22px auto 0}
 #nenga{position:fixed;inset:0;z-index:12;background:rgba(4,8,18,.8);display:flex;align-items:center;justify-content:center;padding:14px}.nc{background:#fbf5e8;color:#2a211c;border-radius:4px;padding:24px 16px 18px;width:min(100%,350px);display:flex;flex-direction:column;align-items:center;gap:18px}.nc p{writing-mode:vertical-rl;text-shadow:none;font-size:clamp(14px,min(4.6vw,calc(var(--sh)*.028)),18px);line-height:1.2}.nc p span:last-child{margin-left:0!important}.nc p span{display:block;white-space:nowrap;margin-left:.75em}.nc p span:first-child{font-size:1.15em;font-weight:700;margin-left:.6em}.nc b{color:#d5301d;font-size:1.45em}
+#xp .line.x{margin-bottom:12px}.two{display:flex;gap:10px;width:100%}.two .main{flex:1;min-width:0;padding:10px 6px;font-size:20px;letter-spacing:.02em;white-space:nowrap}.main.w{background:#fbf5e8;color:var(--ink);box-shadow:inset 0 0 0 2px var(--shu),0 6px 18px rgba(0,0,0,.3)}.main.w:active{background:#efdfbd}
+#fam{width:100%;border:1.5px solid var(--shu);padding:14px 16px 6px}#fam h3{font:400 25px/1.3 "Yuji Boku",serif;color:var(--shu)}#fam ol{list-style:none;padding:0;margin:8px 0}#fam li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid rgba(110,70,30,.28)}#fam li b{color:var(--shu)}
+#tsugi .big{font-size:27px}#nno{font-size:22px}
+#fx{position:fixed;left:50%;top:0;width:var(--w);height:var(--sh);transform:translateX(-50%);z-index:4;pointer-events:none}
+#prop{position:absolute;inset:0;touch-action:none;animation:in .9s .35s both}#prop img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}#prop.keito,#prop.suzu{cursor:grab}
+#ito{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}#ito .s{stroke:rgba(20,8,0,.4);stroke-width:11;transform:translate(2px,6px)}#ito .y{stroke:#e6d5b4;stroke-width:8}#ito .t{stroke:rgba(122,86,44,.28);stroke-width:6.5;stroke-linecap:butt}
+#tama{position:absolute;filter:drop-shadow(0 16px 12px rgba(15,5,0,.55))}
+#rin{position:absolute;left:50%;top:-2%;height:78%;margin-left:0;translate:-50% 0;transform-origin:50% 0;filter:drop-shadow(0 12px 16px rgba(0,0,0,.5))}
+.hj{position:absolute;width:31%;border:0;background:none;padding:0;transition:transform .7s,opacity .7s;touch-action:manipulation}.hj img{width:100%;display:block;filter:drop-shadow(0 7px 6px rgba(15,5,0,.5));animation:pyon 1.9s infinite}.hj.h0{left:5%;top:45%}.hj.h1{left:35%;top:39%}.hj.h2{right:4%;top:46%}.hj.h3{left:18%;top:58%}.hj.h4{right:16%;top:59%}.h1 img{animation-delay:.5s}.h2 img{animation-delay:1.1s}.h3 img{animation-delay:.8s}.h4 img{animation-delay:1.5s}
+.hj.off{opacity:0;transform:translateY(-16px) scale(.8);pointer-events:none}.hj.on{z-index:3}.hj.on img{animation:furu .32s 5}
+@keyframes pyon{0%,55%,100%{transform:none}65%{transform:translateY(-13%) rotate(-4deg)}78%{transform:translateY(0) scaleY(.94)}88%{transform:translateY(-4%)}}@keyframes furu{25%{transform:rotate(-8deg) translateY(-5%)}75%{transform:rotate(8deg) translateY(-5%)}}
+.fuda{position:absolute;left:50%;top:41%;width:118px;height:236px;margin:-118px 0 0 -59px;background:url(img/wood.jpg) center/cover;border-radius:7px 7px 4px 4px;box-shadow:0 18px 34px rgba(10,4,0,.65),inset 0 0 0 1px rgba(255,235,190,.4),inset 0 0 26px rgba(90,45,10,.5);display:flex;align-items:center;justify-content:center;color:#1c110a;animation:fuda .8s cubic-bezier(.2,1.5,.4,1) both;z-index:5;transition:transform .5s,opacity .5s}.fuda:before{content:"";position:absolute;top:13px;width:14px;height:14px;border-radius:50%;background:#1a0b04;box-shadow:0 0 0 4px #b3261a}.fuda span{writing-mode:vertical-rl;font:400 46px/1 "Yuji Boku",serif;padding-top:26px;white-space:nowrap}.fuda.kin{background-color:#ffcf4a;background-blend-mode:multiply;box-shadow:0 0 44px #ffcf4a,0 18px 34px rgba(10,4,0,.65)}.fuda.ku{transform:scale(.4);opacity:0;animation:none}
+@keyframes fuda{from{opacity:0;transform:translateY(-70px) scale(.3) rotate(-14deg)}}
+.jiku{display:none}.maki .jiku{display:block;position:relative;z-index:4;width:min(344px,calc(100% + 24px));left:50%;transform:translateX(-50%);height:var(--jk,46px);margin:0;background:linear-gradient(rgba(255,255,255,.34),transparent 26%,rgba(40,15,0,.5)),repeating-linear-gradient(#f3e6c8 0 5px,#e2cfa6 5px 6px) 0 var(--ro,0);border-radius:3px;box-shadow:0 8px 14px rgba(10,5,0,.45)}.maki .jiku:before,.maki .jiku:after{content:"";position:absolute;top:14%;bottom:14%;width:15px;background:linear-gradient(#e0614f,#b3261a 35%,#5e100a);border-radius:4px}.maki .jiku:before{left:-13px}.maki .jiku:after{right:-13px}.maki .wrap{overflow:hidden}.maki .jiku:not(.b){height:24px}
+.niji #shade:before{content:"";position:absolute;left:-30%;right:-30%;top:3%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,transparent 62%,rgba(140,90,255,.5) 63%,rgba(80,150,255,.5) 64.3%,rgba(90,220,140,.5) 65.6%,rgba(255,235,90,.55) 67%,rgba(255,160,60,.55) 68.3%,rgba(255,80,80,.5) 69.5%,transparent 70.7%);filter:blur(3px);-webkit-mask:linear-gradient(#000 22%,transparent 50%);mask:linear-gradient(#000 22%,transparent 50%);animation:in 2.5s 1s both}
+#yomi .tg{margin:22px 0 0;background:rgba(179,38,26,.08);border:1.5px solid var(--shu);padding:13px 16px;text-align:center}#yomi .tg h3{font:400 23px/1.4 "Yuji Boku",serif;color:var(--shu)}#yomi .tg p{font-size:19px;font-weight:700;word-break:auto-phrase;text-wrap:balance}
+#vback{display:none;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;min-height:52px;padding:0 22px;border:0;border-radius:4px;background:rgba(20,13,9,.72);color:#fff;font-size:18px;white-space:nowrap}.view #vback{display:block}.view #paper,.view #xp,.view #yomi,.view #after,.view #more{visibility:hidden}.view{overflow:hidden}
 #say{pointer-events:none;position:fixed;left:50%;top:calc(72px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;background:rgba(20,13,9,.94);color:#fff;font-size:18px;line-height:1.55;padding:11px 20px;border-radius:4px;width:max-content;max-width:min(86vw,400px);text-align:center}#say:empty{display:none}
 .haku{position:fixed;z-index:4;top:-20px;width:9px;height:9px;background:linear-gradient(135deg,#fff3c0,#d79a1d 60%,#8f5c08);pointer-events:none;animation:fall var(--t) linear forwards}
 @keyframes fall{to{transform:translate(var(--x),108vh) rotate3d(1,var(--r),.4,1500deg)}}
 .in{animation:in .8s both}@keyframes in{from{opacity:0}}
-@media(max-width:350px){section p{font-size:17px}.big{font-size:20px!important}}
+#cnt{text-wrap:balance;word-break:auto-phrase}@media(max-width:350px){section p{font-size:17px}#rl b{white-space:nowrap;font-size:24px}.big{font-size:20px!important}}
 @media(max-height:640px){#gate{gap:6px}.keys button{min-height:48px}.slots span{height:48px;font-size:33px;line-height:46px}.main{min-height:56px}.low{padding-bottom:16px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}.haku{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.haku{display:none}}
 </style></head><body>
-<div id="stage"><canvas id="gl" aria-hidden="true"></canvas><div id="shade"></div><div id="flash"></div></div>
+<div id="stage"><canvas id="gl" aria-hidden="true"></canvas><div id="shade"></div><div id="flash"></div><div id="prop" hidden></div></div><canvas id="fx" aria-hidden="true"></canvas>
 <button id="snd" aria-pressed="false">音を出す</button>
 <section id="top"><h1>羊毛みくじ</h1><p id="hello"></p></section>
 <section id="gate" class="low" hidden><p>合言葉を、どうぞ。</p><div class="slots" id="slots" aria-live="polite"></div><p id="msg" aria-live="polite">年賀状の中に、かくれています。</p><div class="keys" id="keys"></div><div class="row"><button class="sub" id="del">1つ消す</button><button class="sub" id="hint">ヒント</button><button class="sub" id="card" hidden>年賀状を見る</button></div></section>
-<section id="walk" class="low" hidden><p class="big" id="wmsg" aria-live="polite">参道を、お進みください。</p><div class="bar"><i id="bar"></i></div><button class="main" id="go">おして歩く</button><button class="sub" id="skip">授与所へ急ぐ</button></section>
+<section id="walk" class="low" hidden><p class="big" id="wmsg" aria-live="polite">参道を、お進みください。</p><div class="bar"><i id="bar"></i></div><button class="main" id="go">おして歩く</button><div class="row"><button class="sub" id="skip">授与所へ急ぐ</button><button class="sub" id="prev" hidden>前の結果を見る</button></div></section>
 <section id="counter" class="low" hidden><p class="big" id="cmsg" aria-live="polite">筒を指で持って、振ってください。</p><button class="main" id="shk">筒を振る</button><button class="sub" id="tilt" hidden>スマホを振って引く</button></section>
+<section id="hiku" class="low" hidden><p class="big" id="hmsg" aria-live="polite"></p><button class="main" id="hgo"></button></section>
+<section id="tsugi" class="low" hidden><p class="big">スマホを、つぎの人へ。</p><p id="nno" aria-live="polite"></p><button class="main" id="nstart">おみくじを引く</button><button class="sub" id="nstop">結果にもどる</button></section>
 <section id="cabinet" class="low" hidden><p class="big" id="dmsg" aria-live="polite"></p><button class="main" id="dopen">引き出しをあける</button></section>
-<section id="paper" hidden><div class="wrap" id="wrap"></div></section>
-<div id="openbox" hidden><p class="big">心しずかに、お開きください。</p><button class="main" id="unfold">紙をひらく</button></div>
-<div id="xp" hidden><a class="line x" id="xgo" target="_blank" rel="noopener">この結果を、Xでポストする</a></div>
+<section id="paper" hidden><div class="jiku"></div><div class="wrap" id="wrap"></div><div class="jiku b"></div></section>
+<div id="openbox" hidden><p class="big" id="omsg">心しずかに、お開きください。</p><button class="main" id="unfold">紙をひらく</button></div>
+<div id="xp" hidden><a class="line x" id="xgo" target="_blank" rel="noopener">この結果を、Xでポストする</a><div class="two"><button class="main" id="again2">もう一度引く</button><button class="main w" id="pass2">つぎの人へ</button></div></div>
 <div id="yomi" hidden></div>
-<div id="after" hidden><button id="doll" aria-label="はりこのひつじ"><img src="img/hariko.webp" alt="坊主頭に眼鏡の、はりこのひつじ"></button><button class="env" id="env"><span>おまけの封筒</span></button><p id="gift" aria-live="polite" hidden></p><div id="flock"></div><p id="cnt"></p><a class="line" id="line" target="_blank" rel="noopener">結果をLINEで伝える</a><button class="sub" id="again">今日のお参りを、もう一度見る</button><p>つづきは、また明日。</p></div>
+<div id="after" hidden><button id="doll" aria-label="はりこのひつじ"><img src="img/hariko.webp" alt="坊主頭に眼鏡の、はりこのひつじ"></button><button class="env" id="env"><span>おまけの封筒</span></button><p id="gift" aria-live="polite" hidden></p><div id="flock"></div><p id="cnt"></p><div id="fam" hidden><h3>みんなの結果</h3><ol id="faml"></ol><p id="famm"></p><button class="sub" id="famx">みんなの結果を消す</button></div><div class="two"><button class="main" id="again">もう一度引く</button><button class="main w" id="pass">つぎの人へ</button></div><a class="line" id="line" target="_blank" rel="noopener">結果をLINEで伝える</a><button class="sub" id="view">景色だけを見る</button></div>
+<button id="vback">おみくじにもどる</button>
 <div id="nenga" role="dialog" aria-modal="true" aria-label="年賀状のことば" hidden><div class="nc"><p class="v"><span>新春のお慶びを申し上げます</span><span><b>ひ</b>とかたならぬご厚情を旧年中に賜り</span><span><b>つ</b>つしんで御礼申し上げます</span><span><b>じ</b>んわりと心あたたまる</span><span><b>ど</b>んな日も笑顔あふれる</span><span><b>し</b>あわせな一年となりますようお祈り申し上げます</span></p><button class="main" id="nclose">合言葉を入れる</button></div></div>
 <button id="more" hidden>くわしい運勢を読む<i></i></button><div id="say" aria-live="polite"></div>
-<script src="three-0.149.0.min.js"></script><script src="sound.js?v=5"></script><script src="world.js?v=5"></script><script src="yomi.js?v=5"></script><script src="app.js?v=5"></script>
+<script src="three-0.149.0.min.js"></script><script src="sound.js?v=6"></script><script src="world.js?v=6"></script><script src="yomi.js?v=6"></script><script src="app.js?v=6"></script>
 </body></html>

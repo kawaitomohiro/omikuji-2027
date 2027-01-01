@@ -20,6 +20,13 @@ var A={
  suzu:function(){for(var i=0;i<9;i++)tone(2500+Math.random()*2300,.035,.002,.2+Math.random()*.25,1,i*.045+Math.random()*.03)},
  taiko:function(){tone(92,.8,.003,.9,1,0,'sine',46);nz('lowpass',260,.8,.5,.002,.12,1)},
  dawn:function(){[440,493.88,587.33,659.25,739.99,880].forEach(function(f,i){[0,1.5].forEach(function(c){tone(f*(1+c/1200*3),.030,1.1+i*.14,4.6,1,i*.09,'sawtooth')});tone(f,.05,.9,4.8,1,i*.09)})},
+ yarn:function(){nz('lowpass',900,.7,.10,.02,.12,0);nz('bandpass',2600,1.5,.03,.01,.08,1)},
+ gara:function(v){v=v||.6;for(var i=0;i<4;i++){var f=1150+Math.random()*900;tone(f,.085*v,.002,.22,1,i*.035,'triangle',f*.96);nz('bandpass',f*2.2,7,.16*v,.001,.05,1,i*.035)}tone(540,.07*v,.002,.5,1)},
+ mee:function(){var i;for(i=0;i<9;i++)tone(430+(i%2)*46-i*6,.07,.012,.055,1,i*.062,'sawtooth')},
+ hanabi:function(){nz('bandpass',900,6,.03,.5,.5,1,0,2600);tone(70,.7,.003,.8,1,1,'sine',34);nz('lowpass',900,.6,.45,.003,.5,1,1,120);for(var i=0;i<14;i++)nz('highpass',4200,1,.05,.001,.03,1,1.25+Math.random()*.9)},
+ star:function(){[1568,1975,2349,3136].forEach(function(f,i){tone(f,.035,.004,.7,1,i*.07)})},
+ crane:function(){for(var i=0;i<6;i++)nz('bandpass',1500+i*160,1.2,.07,.03,.1,1,i*.16)},
+ koto:function(){[293.7,329.6,440,493.9,587.3,880].forEach(function(f,i){tone(f,.13,.003,1.3,1,i*.11,'triangle')})},
  tap:function(){tone(420,.08,.002,.08,0,0,'triangle')}};
 S.play=function(k,v){if(!S.on||!ac)return;try{A[k](v)}catch(e){S.err=(S.err||'')+k+':'+e.message+' '}};
 S.toggle=function(){try{S.on=!S.on;if(S.on){boot();ac.resume();if(!wind){var s=ac.createBufferSource(),b=ac.createBiquadFilter(),l=ac.createOscillator(),lg=ac.createGain();wind=ac.createGain();s.buffer=noise;s.loop=true;b.type='lowpass';b.frequency.value=330;l.frequency.value=.11;lg.gain.value=130;l.connect(lg);lg.connect(b.frequency);s.connect(b);b.connect(wind);wind.connect(out);wind.gain.value=0;s.start();l.start()}wind.gain.setTargetAtTime(.055,ac.currentTime,.8)}else{wind.gain.setTargetAtTime(0,ac.currentTime,.1);out.gain.setTargetAtTime(0,ac.currentTime,.05)}if(S.on)out.gain.setTargetAtTime(.9,ac.currentTime,.05)}catch(e){S.on=false}return S.on};
